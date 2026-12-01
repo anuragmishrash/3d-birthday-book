@@ -27,51 +27,71 @@ export class GiftBoxModel {
 
   _createTagTexture(text) {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 256;
+    canvas.width = 1024;
+    canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
     ctx.fillStyle = '#fff8ec';
-    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillRect(0, 0, 1024, 512);
 
     ctx.strokeStyle = '#e8c26a';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(14, 14, 484, 228);
+    ctx.lineWidth = 10;
+    ctx.strokeRect(24, 24, 976, 464);
 
-    ctx.fillStyle = '#2b2340';
-    ctx.font = '600 42px "Caveat", cursive';
+    ctx.fillStyle = '#1b0b24';
+    ctx.font = '700 88px "Caveat", cursive';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 128, 440);
+
+    // Wrap onto 2 lines if needed so text stays large & readable
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > 860 && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+
+    const startY = 256 - ((lines.length - 1) * 96) / 2;
+    lines.forEach((l, idx) => ctx.fillText(l, 512, startY + idx * 96));
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     return this._track(tex);
   }
 
   _createSleeveTexture() {
     const canvas = document.createElement('canvas');
-    canvas.width = 768;
-    canvas.height = 768;
+    canvas.width = 1024;
+    canvas.height = 1024;
     const ctx = canvas.getContext('2d');
 
     // Wine & plum gradient sleeve
-    const grad = ctx.createLinearGradient(0, 0, 768, 768);
+    const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
     grad.addColorStop(0, '#5a1630');
     grad.addColorStop(1, '#260b2c');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 768, 768);
+    ctx.fillRect(0, 0, 1024, 1024);
 
     // Gold border
     ctx.strokeStyle = '#e8c26a';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(34, 34, 700, 700);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(48, 48, 672, 672);
+    ctx.lineWidth = 7;
+    ctx.strokeRect(44, 44, 936, 936);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(64, 64, 896, 896);
 
     // Handwritten sleeve message
     ctx.fillStyle = '#fff8ec';
-    ctx.font = '600 54px "Caveat", cursive';
+    ctx.font = '700 84px "Caveat", cursive';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -81,7 +101,7 @@ export class GiftBoxModel {
     let line = '';
     for (const w of words) {
       const test = line ? `${line} ${w}` : w;
-      if (ctx.measureText(test).width > 580) {
+      if (ctx.measureText(test).width > 780) {
         lines.push(line);
         line = w;
       } else {
@@ -90,20 +110,23 @@ export class GiftBoxModel {
     }
     if (line) lines.push(line);
 
-    const startY = 350 - ((lines.length - 1) * 68) / 2;
+    const startY = 440 - ((lines.length - 1) * 98) / 2;
     lines.forEach((l, idx) => {
-      ctx.fillText(l, 384, startY + idx * 68);
+      ctx.fillText(l, 512, startY + idx * 98);
     });
 
-    // Small gold type: For & From
+    // Clear gold type: For & From
     const forName = this.config.gift?.forName || this.config.NAME;
     const fromName = this.config.gift?.fromName || this.config.FROM;
     ctx.fillStyle = '#e8c26a';
-    ctx.font = 'italic 500 28px "Playfair Display", Georgia, serif';
-    ctx.fillText(`${forName}  ·  ${fromName}`, 384, 620);
+    ctx.font = 'italic 600 42px "Playfair Display", Georgia, serif';
+    ctx.fillText(`${forName}  ·  ${fromName}`, 512, 810);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     return this._track(tex);
   }
 
@@ -188,8 +211,8 @@ export class GiftBoxModel {
     const tagMat = this._track(
       new THREE.MeshStandardMaterial({ map: tagTex, roughness: 0.7, side: THREE.DoubleSide })
     );
-    const tag = new THREE.Mesh(this._track(new THREE.PlaneGeometry(0.46, 0.23)), tagMat);
-    tag.position.set(0.32, 0.092, 0.32);
+    const tag = new THREE.Mesh(this._track(new THREE.PlaneGeometry(0.58, 0.29)), tagMat);
+    tag.position.set(0.32, 0.094, 0.32);
     tag.rotation.x = -Math.PI / 2;
     tag.rotation.z = -0.22;
     this.ribbonGroup.add(tag);
@@ -265,11 +288,11 @@ export class GiftBoxModel {
       this.lidGroup.rotation.x = -lidEase * Math.PI * 0.62;
       this.spillLight.intensity = lidEase * 2.4;
 
-      // Rise & tilt record sleeve out of box
+      // Rise & tilt record sleeve out of box toward viewer
       const sleeveT = Math.min(1, Math.max(0, (t - 0.4) / 0.6));
       const sleeveEase = 1 - Math.pow(1 - sleeveT, 3);
-      this.sleeve.position.y = 0.2 + sleeveEase * 0.62;
-      this.sleeve.rotation.x = sleeveEase * 0.38;
+      this.sleeve.position.y = 0.2 + sleeveEase * 0.68;
+      this.sleeve.rotation.x = sleeveEase * 0.56;
 
       if (this.openProgress >= 1) {
         this.state = 'opened';
