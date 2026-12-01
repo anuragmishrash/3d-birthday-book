@@ -999,6 +999,17 @@ async function init() {
 
   const isGiftTest = new URLSearchParams(window.location.search).get('gift') === '1';
 
+  let shayariShown = false;
+  const revealShayari = () => {
+    if (shayariShown || bookRevealed) return;
+    shayariShown = true;
+    asciiShayari.classList.remove('hidden');
+    document.removeEventListener('pointermove', revealShayari);
+    document.removeEventListener('pointerdown', revealShayari);
+    document.removeEventListener('touchstart', revealShayari);
+    document.removeEventListener('click', revealShayari);
+  };
+
   if (isGiftTest) {
     bookRevealed = true;
     audioManager.stopBgAudio();
@@ -1006,14 +1017,15 @@ async function init() {
     asciiIntro.destroy();
     enterGiftSection();
   } else {
-    setTimeout(() => {
-      asciiShayari.classList.remove('hidden');
-    }, 1300);
+    document.addEventListener('pointermove', revealShayari, { passive: true });
+    document.addEventListener('pointerdown', revealShayari, { passive: true });
+    document.addEventListener('touchstart', revealShayari, { passive: true });
+    document.addEventListener('click', revealShayari, { passive: true });
 
     setTimeout(() => {
       asciiStatus.textContent = asciiAudioStarted
         ? 'MOVE YOUR CURSOR TO CREATE RIPPLE EFFECTS'
-        : 'TAP ANYWHERE FOR MUSIC · MOVE CURSOR FOR RIPPLES';
+        : 'TAP OR HOVER FOR MUSIC & MESSAGE';
       btnProceedAscii.classList.remove('hidden');
     }, 2100);
   }
