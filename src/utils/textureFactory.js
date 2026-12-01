@@ -499,37 +499,37 @@ export class TextureFactory {
 
     if (pageData.type === 'intro') {
       ctx.fillStyle = COLORS.wine;
-      ctx.font = 'italic 600 54px "Playfair Display", Georgia, serif';
-      ctx.fillText(`Dearest ${pageData.name},`, w / 2, h * 0.2);
+      ctx.font = 'italic 700 62px "Playfair Display", Georgia, serif';
+      ctx.fillText(`Dearest ${pageData.name},`, w / 2, h * 0.17);
 
       const fullMsg = pageData.message || '';
       const visibleMsg = typedChars !== null ? fullMsg.slice(0, typedChars) : fullMsg;
 
-      ctx.fillStyle = COLORS.ink;
-      ctx.font = '600 46px "Caveat", cursive';
-      drawWrappedText(ctx, visibleMsg, w / 2, h * 0.31, w - 180, 62);
+      ctx.fillStyle = '#201833';
+      ctx.font = '700 56px "Caveat", cursive';
+      drawWrappedText(ctx, visibleMsg, w / 2, h * 0.29, w - 130, 72);
 
-      drawHeart(ctx, w / 2, h * 0.83, 42, COLORS.rose, 0.7);
+      drawHeart(ctx, w / 2, h * 0.85, 44, COLORS.rose, 0.75);
     } else if (pageData.type === 'item') {
       // Top handwritten text
-      ctx.fillStyle = COLORS.ink;
-      ctx.font = '700 66px "Caveat", cursive';
-      drawWrappedText(ctx, pageData.topText, w / 2, h * 0.16, w - 160, 76);
+      ctx.fillStyle = '#201833';
+      ctx.font = '700 78px "Caveat", cursive';
+      drawWrappedText(ctx, pageData.topText, w / 2, h * 0.15, w - 120, 86);
 
       // Middle has subtle frame glow where 3D floating item sits
       ctx.save();
       ctx.strokeStyle = 'rgba(217, 79, 107, 0.16)';
       ctx.lineWidth = 2;
       ctx.setLineDash([8, 8]);
-      roundRectPath(ctx, w * 0.18, h * 0.27, w * 0.64, h * 0.44, 28);
+      roundRectPath(ctx, w * 0.18, h * 0.28, w * 0.64, h * 0.42, 28);
       ctx.stroke();
       ctx.restore();
 
       // Bottom handwritten text (if any)
       if (pageData.bottomText) {
-        ctx.fillStyle = COLORS.ink;
-        ctx.font = '700 66px "Caveat", cursive';
-        drawWrappedText(ctx, pageData.bottomText, w / 2, h * 0.8, w - 160, 76);
+        ctx.fillStyle = '#201833';
+        ctx.font = '700 78px "Caveat", cursive';
+        drawWrappedText(ctx, pageData.bottomText, w / 2, h * 0.81, w - 120, 86);
       }
     } else if (pageData.type === 'voucher') {
       ctx.fillStyle = COLORS.wine;

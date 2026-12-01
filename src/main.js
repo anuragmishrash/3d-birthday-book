@@ -159,27 +159,36 @@ async function init() {
 
   const onAsciiAudioSuccess = () => {
     asciiAudioStarted = true;
-    window.removeEventListener('pointerdown', unlockAsciiAudio);
-    window.removeEventListener('touchstart', unlockAsciiAudio);
-    window.removeEventListener('keydown', unlockAsciiAudio);
+    document.removeEventListener('pointerdown', unlockAsciiAudio);
+    document.removeEventListener('pointerup', unlockAsciiAudio);
+    document.removeEventListener('touchend', unlockAsciiAudio);
+    document.removeEventListener('click', unlockAsciiAudio);
+    document.removeEventListener('pointermove', unlockAsciiAudio);
+    document.removeEventListener('keydown', unlockAsciiAudio);
   };
 
+  let asciiAudioPending = false;
   const unlockAsciiAudio = (e) => {
-    if (bookRevealed || asciiAudioStarted) return;
+    if (bookRevealed || asciiAudioStarted || asciiAudioPending) return;
     if (e?.target === btnProceedAscii) return;
+    asciiAudioPending = true;
     audioManager.playAsciiMusic(asciiSrc, bgVol, maxAsciiSec).then((ok) => {
+      asciiAudioPending = false;
       if (ok) onAsciiAudioSuccess();
     });
   };
 
-  // Try immediate autoplay; if browser blocks on reload, start silently on first tap/click anywhere
+  // Try immediate autoplay; if browser blocks on reload, start on any touch/tap/click/hover anywhere
   audioManager.playAsciiMusic(asciiSrc, bgVol, maxAsciiSec).then((ok) => {
     if (ok) {
       onAsciiAudioSuccess();
     } else if (!bookRevealed) {
-      window.addEventListener('pointerdown', unlockAsciiAudio);
-      window.addEventListener('touchstart', unlockAsciiAudio);
-      window.addEventListener('keydown', unlockAsciiAudio);
+      document.addEventListener('pointerdown', unlockAsciiAudio, { passive: true });
+      document.addEventListener('pointerup', unlockAsciiAudio, { passive: true });
+      document.addEventListener('touchend', unlockAsciiAudio, { passive: true });
+      document.addEventListener('click', unlockAsciiAudio, { passive: true });
+      document.addEventListener('pointermove', unlockAsciiAudio, { passive: true });
+      document.addEventListener('keydown', unlockAsciiAudio, { passive: true });
     }
   });
   const deviceTier = detectDeviceTier();
@@ -401,11 +410,11 @@ async function init() {
         desiredCamPos.set(0, 1.5, 2.25);
       }
     } else {
-      // Open book: on portrait phone, fit the entire right page + cover border + stage margin
+      // Open book: on portrait phone, fit the right page tightly with minimal margin so text is large & readable
       if (isPortrait) {
-        const d = fitDist(1.62, 2.25, 2.6);
-        desiredTarget.set(BOOK_DIMS.pageW * 0.48, 0.02, 0.04);
-        desiredCamPos.set(BOOK_DIMS.pageW * 0.48, d * 0.84, d * 0.54);
+        const d = fitDist(1.38, 2.05, 2.4);
+        desiredTarget.set(BOOK_DIMS.pageW * 0.5, 0.02, 0.03);
+        desiredCamPos.set(BOOK_DIMS.pageW * 0.5, d * 0.9, d * 0.44);
       } else {
         desiredTarget.set(0, 0, 0.04);
         const distScale = aspect < 1.3 ? 1.2 : 1.0;
