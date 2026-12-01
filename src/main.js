@@ -254,7 +254,7 @@ async function init() {
   controls.dampingFactor = 0.06;
   controls.enablePan = false;
   controls.minDistance = 1.65;
-  controls.maxDistance = 4.6;
+  controls.maxDistance = 7.0;
   controls.minPolarAngle = 0.12;
   controls.maxPolarAngle = Math.PI * 0.44;
   controls.minAzimuthAngle = -Math.PI * 0.28;
@@ -366,37 +366,46 @@ async function init() {
   let dollyDone = false;
 
   const updateIdealCamera = () => {
-    const aspect = window.innerWidth / window.innerHeight;
+    const w = window.visualViewport?.width || window.innerWidth;
+    const h = window.visualViewport?.height || window.innerHeight;
+    const aspect = Math.max(0.35, w / Math.max(1, h));
     const isPortrait = aspect < 0.85;
+    const tanHalfV = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+
+    const fitDist = (neededWidth, neededHeight, minDist = 2.2) => {
+      const dW = (neededWidth * 0.5) / (tanHalfV * aspect);
+      const dH = (neededHeight * 0.5) / tanHalfV;
+      return Math.max(minDist, dW, dH);
+    };
 
     if (sceneMode === 'gift') {
       desiredTarget.set(0, 0.08, 0);
-      desiredCamPos.set(0, isPortrait ? 1.85 : 1.45, isPortrait ? 2.6 : 2.1);
+      const d = fitDist(isPortrait ? 1.75 : 2.2, 1.8, 2.5);
+      desiredCamPos.set(0, d * 0.65, d * 0.76);
       return;
     }
 
     if (sceneMode === 'turntable') {
       desiredTarget.set(0, 0.25, 0);
-      if (isPortrait) {
-        desiredCamPos.set(0.15, 2.25, 2.1);
-      } else {
-        desiredCamPos.set(0.28, 1.75, 1.95);
-      }
+      const d = fitDist(isPortrait ? 2.25 : 2.6, 2.0, 2.5);
+      desiredCamPos.set(isPortrait ? 0.12 : 0.28, d * 0.72, d * 0.69);
       return;
     }
 
     if (!book.isOpen) {
       desiredTarget.set(0, 0.05, 0);
       if (isPortrait) {
-        desiredCamPos.set(0, 1.95, 2.65);
+        const d = fitDist(1.85, 2.3, 2.8);
+        desiredCamPos.set(0, d * 0.62, d * 0.78);
       } else {
         desiredCamPos.set(0, 1.5, 2.25);
       }
     } else {
-      // Open book: on portrait phone, frame the right page so text is big & readable
+      // Open book: on portrait phone, fit the entire right page + cover border + stage margin
       if (isPortrait) {
-        desiredTarget.set(BOOK_DIMS.pageW * 0.52, 0.02, 0.03);
-        desiredCamPos.set(BOOK_DIMS.pageW * 0.52, 2.15, 1.32);
+        const d = fitDist(1.62, 2.25, 2.6);
+        desiredTarget.set(BOOK_DIMS.pageW * 0.48, 0.02, 0.04);
+        desiredCamPos.set(BOOK_DIMS.pageW * 0.48, d * 0.84, d * 0.54);
       } else {
         desiredTarget.set(0, 0, 0.04);
         const distScale = aspect < 1.3 ? 1.2 : 1.0;
